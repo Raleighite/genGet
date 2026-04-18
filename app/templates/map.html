@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Map - GenGet{% endblock %}
+{% block content %}
+<div class="row g-0" style="height: calc(100vh - 56px);">
+    <div class="col-md-8 col-lg-9">
+        <div id="map" style="height: 100%;"></div>
+    </div>
+    <div class="col-md-4 col-lg-3 sidebar">
+        <div class="p-3 overflow-auto" style="height: 100%;">
+            <p class="text-muted small mb-3">Draw a rectangle on the map to select a region.</p>
+
+            <!-- View Mode Tabs -->
+            <ul class="nav nav-pills nav-fill mb-3" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active small px-2" data-bs-toggle="pill" data-bs-target="#tab-strava">Strava</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link small px-2" data-bs-toggle="pill" data-bs-target="#tab-realestate">Prices</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link small px-2" data-bs-toggle="pill" data-bs-target="#tab-combined">Combined</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- STRAVA TAB -->
+                <div class="tab-pane fade show active" id="tab-strava">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Activity Types</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="chk-riding" checked>
+                            <label class="form-check-label" for="chk-riding">Cycling</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="chk-running" checked>
+                            <label class="form-check-label" for="chk-running">Running</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-warning w-100 mb-3" id="btn-fetch-strava" disabled>
+                        Fetch Strava Segments
+                    </button>
+                    <div id="strava-loading" class="d-none text-center my-2">
+                        <div class="spinner-border spinner-border-sm text-warning"></div>
+                        <small class="ms-2">Fetching segments...</small>
+                    </div>
+                    <div id="strava-results" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="small">Strava Segments</strong>
+                            <span id="strava-count" class="badge bg-warning text-dark"></span>
+                        </div>
+                        <div class="mb-2">
+                            <small>
+                                <span class="legend-dot" style="background:#ff6600;"></span> Cycling
+                                <span class="legend-dot ms-2" style="background:#0066ff;"></span> Running
+                            </small>
+                        </div>
+                        <div id="strava-list" style="max-height: 300px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+
+                <!-- REAL ESTATE TAB -->
+                <div class="tab-pane fade" id="tab-realestate">
+                    <button class="btn btn-info w-100 mb-3 text-white" id="btn-fetch-re" disabled>
+                        Show Home Prices
+                    </button>
+                    <div id="re-loading" class="d-none text-center my-2">
+                        <div class="spinner-border spinner-border-sm text-info"></div>
+                        <small class="ms-2">Loading prices...</small>
+                    </div>
+                    <div id="re-results" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="small">Home Prices by ZIP</strong>
+                            <span id="re-count" class="badge bg-info"></span>
+                        </div>
+                        <div class="mb-2">
+                            <small>
+                                <span class="legend-dot" style="background:#2b83ba;"></span> Affordable
+                                <span class="legend-dot ms-2" style="background:#d7191c;"></span> Expensive
+                            </small>
+                        </div>
+                        <div id="re-list" style="max-height: 300px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+
+                <!-- COMBINED TAB -->
+                <div class="tab-pane fade" id="tab-combined">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">
+                            Strava Weight: <span id="strava-weight-val">50</span>%
+                        </label>
+                        <input type="range" class="form-range" id="strava-weight" min="0" max="100" value="50">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">
+                            Affordability Weight: <span id="re-weight-val">50</span>%
+                        </label>
+                        <input type="range" class="form-range" id="re-weight" min="0" max="100" value="50" disabled>
+                    </div>
+                    <button class="btn btn-primary w-100 mb-3" id="btn-analyze" disabled>
+                        Analyze Combined
+                    </button>
+                    <div id="loading" class="d-none text-center my-2">
+                        <div class="spinner-border spinner-border-sm text-primary"></div>
+                        <small class="ms-2">Analyzing region...</small>
+                    </div>
+                    <div id="results" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="small">Opportunity Zones</strong>
+                            <span id="results-count" class="badge bg-success"></span>
+                        </div>
+                        <div class="mb-2">
+                            <small>
+                                <span class="legend-dot" style="background:#1a9850;"></span> High opportunity
+                                <span class="legend-dot ms-2" style="background:#d73027;"></span> Low opportunity
+                            </small>
+                        </div>
+                        <div id="results-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer toggles (always visible) -->
+            <hr>
+            <div class="small">
+                <strong>Visible Layers</strong>
+                <div class="form-check form-switch mt-1">
+                    <input class="form-check-input" type="checkbox" id="toggle-segments" checked>
+                    <label class="form-check-label" for="toggle-segments">Strava Segments</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="toggle-prices" checked>
+                    <label class="form-check-label" for="toggle-prices">Home Prices</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="toggle-opportunities" checked>
+                    <label class="form-check-label" for="toggle-opportunities">Opportunity Zones</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="toggle-heat" checked>
+                    <label class="form-check-label" for="toggle-heat">Activity Heatmap</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

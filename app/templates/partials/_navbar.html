@@ -1,0 +1,14 @@
+<nav class="navbar navbar-dark bg-dark px-3">
+    <a class="navbar-brand" href="/">
+        <strong>GenGet</strong>
+        <small class="text-muted ms-2">Strava + Real Estate</small>
+    </a>
+    <div class="d-flex align-items-center">
+        {% if session.get('user_id') %}
+            <span class="text-light me-3">{{ session.get('firstname', '') }}</span>
+            <a href="{{ url_for('map.map_view') }}" class="btn btn-sm btn-outline-light me-2">Map</a>
+            <a href="{{ url_for('map.dashboard') }}" class="btn btn-sm btn-outline-light me-2">Dashboard</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-danger">Logout</a>
+        {% endif %}
+    </div>
+</nav>

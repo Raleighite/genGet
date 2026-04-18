@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}GenGet - Connect with Strava{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="height: calc(100vh - 56px);">
+    <div class="text-center" style="max-width: 500px;">
+        <h1 class="mb-3">GenGet</h1>
+        <p class="lead text-muted mb-4">
+            Find areas where athletic activity is high but real estate prices are still low.
+            Connect your Strava account to explore opportunity zones.
+        </p>
+        <div class="mb-4">
+            <div class="row text-start g-3">
+                <div class="col-12">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body py-2">
+                            <strong>1.</strong> Connect with Strava to access segment data
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body py-2">
+                            <strong>2.</strong> Select a region on the interactive map
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body py-2">
+                            <strong>3.</strong> Discover opportunity zones with high activity & low prices
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="{{ authorize_url }}" class="btn btn-lg" style="background-color: #fc4c02; color: white;">
+            Connect with Strava
+        </a>
+    </div>
+</div>
+{% endblock %}
