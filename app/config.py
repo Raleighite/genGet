@@ -25,3 +25,12 @@ class DevelopmentConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
+
+
+class TestingConfig(Config):
+    TESTING = True
+    SECRET_KEY = "test-secret-key"
+    MONGO_URI = "mongomock://localhost/genget_test"
+    STRAVA_CLIENT_ID = "test_client_id"
+    STRAVA_CLIENT_SECRET = "test_client_secret"
+    STRAVA_REDIRECT_URI = "http://localhost:5000/auth/callback"

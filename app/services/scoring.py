@@ -16,7 +16,6 @@ For each ZIP code with both Strava segment data and real estate data:
 import logging
 from datetime import datetime, timezone
 
-from pymongo import UpdateOne
 from app.extensions import get_db
 
 logger = logging.getLogger(__name__)
@@ -138,13 +137,11 @@ def compute_opportunity_scores(
         }
         results.append(doc)
 
-    # Bulk upsert
-    ops = [
-        UpdateOne({"zip_code": d["zip_code"]}, {"$set": d}, upsert=True)
-        for d in results
-    ]
-    if ops:
-        db.opportunity_zones.bulk_write(ops)
+    # Upsert each result
+    for d in results:
+        db.opportunity_zones.update_one(
+            {"zip_code": d["zip_code"]}, {"$set": d}, upsert=True
+        )
 
     results.sort(key=lambda x: x["opportunity_score"], reverse=True)
     return results

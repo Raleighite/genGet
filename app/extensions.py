@@ -7,15 +7,30 @@ _db: Database | None = None
 
 def init_db(app) -> None:
     global _client, _db
-    _client = MongoClient(app.config["MONGO_URI"])
-    _db = _client.get_default_database()
-    _ensure_indexes(_db)
+    mongo_uri = app.config["MONGO_URI"]
+
+    if mongo_uri.startswith("mongomock://"):
+        import mongomock
+        _client = mongomock.MongoClient()
+        _db = _client["genget_test"]
+    else:
+        _client = MongoClient(mongo_uri)
+        _db = _client.get_default_database()
+        _ensure_indexes(_db)
 
 
 def get_db() -> Database:
     if _db is None:
         raise RuntimeError("Database not initialized. Call init_db(app) first.")
     return _db
+
+
+def close_db() -> None:
+    global _client, _db
+    if _client:
+        _client.close()
+    _client = None
+    _db = None
 
 
 def _ensure_indexes(db: Database) -> None:

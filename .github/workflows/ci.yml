@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install flake8
+
+      - name: Lint with flake8
+        run: |
+          # Stop on syntax errors or undefined names
+          flake8 app/ scripts/ tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
+          # Warnings (line length 120)
+          flake8 app/ scripts/ tests/ --count --max-line-length=120 --statistics
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements-test.txt
+
+      - name: Run tests
+        run: python -m pytest tests/ -v --tb=short
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t genget:test .
+
+      - name: Verify container starts
+        run: |
+          docker run -d --name test-app \
+            -e FLASK_SECRET_KEY=ci-test-key \
+            -e STRAVA_CLIENT_ID=test \
+            -e STRAVA_CLIENT_SECRET=test \
+            -e MONGO_URI=mongodb://localhost:27017/genget \
+            -p 5000:5000 \
+            genget:test
+          sleep 3
+          docker logs test-app
+          docker stop test-app
